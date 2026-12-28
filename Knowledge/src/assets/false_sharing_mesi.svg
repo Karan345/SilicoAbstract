@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 330" width="100%" role="img" aria-label="MESI cache-line ping-pong under false sharing vs isolated 64-byte aligned cache lines">
+  <defs>
+    <marker id="arrMesiRose" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#fb7185"/>
+    </marker>
+    <marker id="arrMesiAmber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#fbbf24"/>
+    </marker>
+    <marker id="arrMesiGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#34d399"/>
+    </marker>
+  </defs>
+
+  <rect width="760" height="330" rx="10" fill="#0f172a" stroke="#334155" stroke-width="1.5"/>
+  <text x="24" y="32" fill="#f8fafc" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="15" font-weight="700">False Sharing (MESI Ping-Pong) vs. 64-Byte Cache-Line Isolation</text>
+
+  <!-- TOP PANEL: False Sharing (Unpadded 16B on ONE 64B Cache Line) -->
+  <text x="24" y="60" fill="#fb7185" font-family="ui-monospace, monospace" font-size="12" font-weight="700">1. FALSE SHARING (Unpadded 16B): a &amp; b share ONE 64B cache line → RFO ping-pong!</text>
+
+  <!-- Core 0 L1 -->
+  <rect x="24" y="72" width="248" height="84" rx="7" fill="#1e293b" stroke="#f43f5e" stroke-width="1.4"/>
+  <text x="148" y="92" text-anchor="middle" fill="#fda4af" font-family="ui-monospace, monospace" font-size="11" font-weight="700">Core 0 L1 (writes a) — [M]</text>
+  <rect x="38" y="102" width="52" height="34" rx="4" fill="#0284c7" stroke="#38bdf8"/>
+  <text x="64" y="123" text-anchor="middle" fill="#f0f9ff" font-family="ui-monospace, monospace" font-size="11" font-weight="700">a (8B)</text>
+  <rect x="90" y="102" width="52" height="34" rx="4" fill="#3b1d2a" stroke="#f43f5e" stroke-dasharray="3 2"/>
+  <text x="116" y="123" text-anchor="middle" fill="#fda4af" font-family="ui-monospace, monospace" font-size="10">b (8B)</text>
+  <rect x="142" y="102" width="116" height="34" rx="4" fill="#0f172a" stroke="#475569"/>
+  <text x="200" y="123" text-anchor="middle" fill="#64748b" font-family="ui-monospace, monospace" font-size="9">48B rest of line</text>
+
+  <!-- Core 1 L1 -->
+  <rect x="488" y="72" width="248" height="84" rx="7" fill="#1e293b" stroke="#f43f5e" stroke-dasharray="5 3" stroke-width="1.4"/>
+  <text x="612" y="92" text-anchor="middle" fill="#fda4af" font-family="ui-monospace, monospace" font-size="11" font-weight="700">Core 1 L1 (writes b) — [INVALID!]</text>
+  <rect x="502" y="102" width="52" height="34" rx="4" fill="#291d28" stroke="#64748b" stroke-dasharray="3 2"/>
+  <text x="528" y="123" text-anchor="middle" fill="#64748b" font-family="ui-monospace, monospace" font-size="10">a (8B)</text>
+  <rect x="554" y="102" width="52" height="34" rx="4" fill="#291d28" stroke="#f43f5e" stroke-dasharray="3 2"/>
+  <text x="580" y="123" text-anchor="middle" fill="#fb7185" font-family="ui-monospace, monospace" font-size="10">b (8B)</text>
+  <rect x="606" y="102" width="116" height="34" rx="4" fill="#0f172a" stroke="#475569"/>
+  <text x="664" y="123" text-anchor="middle" fill="#64748b" font-family="ui-monospace, monospace" font-size="9">48B rest of line</text>
+
+  <!-- Ping-Pong Arrows across Interconnect -->
+  <path d="M 276 98 L 480 98" stroke="#fb7185" stroke-width="2" fill="none" marker-end="url(#arrMesiRose)"/>
+  <text x="380" y="90" text-anchor="middle" fill="#fda4af" font-family="ui-monospace, monospace" font-size="10" font-weight="700">RFO / Invalidate (M → I)</text>
+
+  <path d="M 484 134 L 280 134" stroke="#fbbf24" stroke-width="2" fill="none" marker-end="url(#arrMesiAmber)"/>
+  <text x="380" y="150" text-anchor="middle" fill="#fde047" font-family="ui-monospace, monospace" font-size="10" font-weight="700">Write miss on b → RFO back!</text>
+
+  <!-- Divider -->
+  <line x1="24" y1="176" x2="736" y2="176" stroke="#334155" stroke-width="1"/>
+
+  <!-- BOTTOM PANEL: Padded 128B (alignas(64) / #[repr(align(64))]) -->
+  <text x="24" y="202" fill="#34d399" font-family="ui-monospace, monospace" font-size="12" font-weight="700">2. CACHE-LINE ISOLATED (128B): alignas(64) / #[repr(align(64))] → Zero Ping-Pong!</text>
+
+  <!-- Core 0 owns Line 0 -->
+  <rect x="24" y="214" width="322" height="84" rx="7" fill="#064e3b" stroke="#34d399" stroke-width="1.6"/>
+  <text x="185" y="234" text-anchor="middle" fill="#ecfdf5" font-family="ui-monospace, monospace" font-size="11" font-weight="700">Core 0 L1 — Cache Line 0 [0..64) stays [M]</text>
+  <rect x="38" y="244" width="68" height="36" rx="4" fill="#0284c7" stroke="#38bdf8" stroke-width="1.5"/>
+  <text x="72" y="266" text-anchor="middle" fill="#f0f9ff" font-family="ui-monospace, monospace" font-size="11" font-weight="700">a (8B)</text>
+  <rect x="106" y="244" width="226" height="36" rx="4" fill="#0f172a" stroke="#10b981" stroke-dasharray="4 3"/>
+  <text x="219" y="266" text-anchor="middle" fill="#6ee7b7" font-family="ui-monospace, monospace" font-size="10">56B padding (no other writer)</text>
+
+  <!-- Core 1 owns Line 1 -->
+  <rect x="414" y="214" width="322" height="84" rx="7" fill="#064e3b" stroke="#34d399" stroke-width="1.6"/>
+  <text x="575" y="234" text-anchor="middle" fill="#ecfdf5" font-family="ui-monospace, monospace" font-size="11" font-weight="700">Core 1 L1 — Cache Line 1 [64..128) stays [M]</text>
+  <rect x="428" y="244" width="68" height="36" rx="4" fill="#7c3aed" stroke="#a78bfa" stroke-width="1.5"/>
+  <text x="462" y="266" text-anchor="middle" fill="#f5f3ff" font-family="ui-monospace, monospace" font-size="11" font-weight="700">b (8B)</text>
+  <rect x="496" y="244" width="226" height="36" rx="4" fill="#0f172a" stroke="#10b981" stroke-dasharray="4 3"/>
+  <text x="609" y="266" text-anchor="middle" fill="#6ee7b7" font-family="ui-monospace, monospace" font-size="10">56B padding (no other writer)</text>
+
+  <!-- Independent L1 Hits badge -->
+  <text x="380" y="260" text-anchor="middle" fill="#34d399" font-family="ui-monospace, monospace" font-size="10" font-weight="700">No</text>
+  <text x="380" y="274" text-anchor="middle" fill="#34d399" font-family="ui-monospace, monospace" font-size="10" font-weight="700">RFO!</text>
+
+  <text x="380" y="317" text-anchor="middle" fill="#cbd5e1" font-family="ui-monospace, monospace" font-size="10">Each core keeps its own line permanently in Modified (M): ~1 ns L1 hits and linear multi-core scaling.</text>
+</svg>
