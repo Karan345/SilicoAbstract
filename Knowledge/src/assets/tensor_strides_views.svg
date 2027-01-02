@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="100%" role="img" aria-label="Zero-copy tensor views sharing one flat 1D buffer via shape, strides, and offset, zero-stride broadcast, and NCHW versus NHWC memory layout">
+  <defs>
+    <marker id="arrTnsCyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8"/>
+    </marker>
+    <marker id="arrTnsAmber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#fbbf24"/>
+    </marker>
+    <marker id="arrTnsGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#34d399"/>
+    </marker>
+    <marker id="arrTnsRose" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#fb7185"/>
+    </marker>
+  </defs>
+
+  <rect width="760" height="400" rx="10" fill="#0f172a" stroke="#334155" stroke-width="1.5"/>
+  <text x="24" y="30" fill="#f8fafc" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="14.5" font-weight="700">Zero-Copy Tensor Views: Flat 1D Storage + (Shape, Strides, Offset)</text>
+
+  <!-- PANEL 1: Shared Flat 1D Buffer + 3 Views -->
+  <text x="24" y="56" fill="#38bdf8" font-family="ui-monospace, monospace" font-size="11.5" font-weight="700">1. ONE Flat 1D Buffer [0, 1, 2, 3, 4, 5] → Three O(1) Zero-Copy Views</text>
+
+  <!-- Flat 1D buffer boxes -->
+  <g font-family="ui-monospace, monospace" font-size="11" text-anchor="middle">
+    <text x="64" y="79" fill="#94a3b8" font-size="10">Flat RAM:</text>
+    <rect x="114" y="65" width="76" height="28" rx="4" fill="#1e293b" stroke="#38bdf8" stroke-width="1.3"/>
+    <text x="152" y="83" fill="#f0f9ff" font-weight="700">[0] = 0</text>
+    <rect x="196" y="65" width="76" height="28" rx="4" fill="#1e293b" stroke="#38bdf8" stroke-width="1.3"/>
+    <text x="234" y="83" fill="#f0f9ff" font-weight="700">[1] = 1</text>
+    <rect x="278" y="65" width="76" height="28" rx="4" fill="#1e293b" stroke="#38bdf8" stroke-width="1.3"/>
+    <text x="316" y="83" fill="#f0f9ff" font-weight="700">[2] = 2</text>
+    <rect x="360" y="65" width="76" height="28" rx="4" fill="#1e293b" stroke="#a78bfa" stroke-width="1.3"/>
+    <text x="398" y="83" fill="#f5f3ff" font-weight="700">[3] = 3</text>
+    <rect x="442" y="65" width="76" height="28" rx="4" fill="#1e293b" stroke="#a78bfa" stroke-width="1.3"/>
+    <text x="480" y="83" fill="#f5f3ff" font-weight="700">[4] = 4</text>
+    <rect x="524" y="65" width="76" height="28" rx="4" fill="#1e293b" stroke="#a78bfa" stroke-width="1.3"/>
+    <text x="562" y="83" fill="#f5f3ff" font-weight="700">[5] = 5</text>
+    <text x="670" y="83" fill="#34d399" font-size="10" font-weight="700">0 bytes copied!</text>
+  </g>
+
+  <!-- Three view cards -->
+  <!-- Card A: Original -->
+  <rect x="24" y="108" width="224" height="72" rx="6" fill="#064e3b" stroke="#34d399" stroke-width="1.4"/>
+  <text x="136" y="126" text-anchor="middle" fill="#ecfdf5" font-family="ui-monospace, monospace" font-size="11" font-weight="700">Original A (C-contiguous)</text>
+  <text x="136" y="143" text-anchor="middle" fill="#a7f3d0" font-family="ui-monospace, monospace" font-size="10">shape=(2,3) strides=(3,1) off=0</text>
+  <text x="136" y="160" text-anchor="middle" fill="#d1fae5" font-family="ui-monospace, monospace" font-size="10">row-order: 0,1,2 → 3,4,5</text>
+  <text x="136" y="173" text-anchor="middle" fill="#6ee7b7" font-family="ui-monospace, monospace" font-size="9">is_contiguous() == true</text>
+
+  <!-- Card B: Transpose -->
+  <rect x="268" y="108" width="224" height="72" rx="6" fill="#1e293b" stroke="#fbbf24" stroke-width="1.4"/>
+  <text x="380" y="126" text-anchor="middle" fill="#fde047" font-family="ui-monospace, monospace" font-size="11" font-weight="700">A.transpose() (strided)</text>
+  <text x="380" y="143" text-anchor="middle" fill="#fef08a" font-family="ui-monospace, monospace" font-size="10">shape=(3,2) strides=(1,3) off=0</text>
+  <text x="380" y="160" text-anchor="middle" fill="#e2e8f0" font-family="ui-monospace, monospace" font-size="10">row-order: 0,3 → 1,4 → 2,5</text>
+  <text x="380" y="173" text-anchor="middle" fill="#fb7185" font-family="ui-monospace, monospace" font-size="9">is_contiguous() == false (jump 3)</text>
+
+  <!-- Card C: Sub-window Slice -->
+  <rect x="512" y="108" width="224" height="72" rx="6" fill="#1e293b" stroke="#38bdf8" stroke-width="1.4"/>
+  <text x="624" y="126" text-anchor="middle" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="11" font-weight="700">A[:, 1:3] (sub-window)</text>
+  <text x="624" y="143" text-anchor="middle" fill="#bae6fd" font-family="ui-monospace, monospace" font-size="10">shape=(2,2) strides=(3,1) off=1</text>
+  <text x="624" y="160" text-anchor="middle" fill="#e2e8f0" font-family="ui-monospace, monospace" font-size="10">row-order: 1,2 → (skip 3) → 4,5</text>
+  <text x="624" y="173" text-anchor="middle" fill="#fb7185" font-family="ui-monospace, monospace" font-size="9">is_contiguous() == false (row gap)</text>
+
+  <!-- Divider 1 -->
+  <line x1="24" y1="194" x2="736" y2="194" stroke="#334155" stroke-width="1"/>
+
+  <!-- PANEL 2: Zero-Stride Broadcast -->
+  <text x="24" y="216" fill="#a78bfa" font-family="ui-monospace, monospace" font-size="11.5" font-weight="700">2. Zero-Stride Broadcast: stride_r = 0 ("don't move") → R logical rows alias 1 bias row</text>
+
+  <!-- Logical 3x3 view -->
+  <rect x="24" y="226" width="256" height="58" rx="6" fill="#1e293b" stroke="#a78bfa" stroke-width="1.3"/>
+  <text x="152" y="243" text-anchor="middle" fill="#ddd6fe" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700">Logical (3, 3) View — strides=(0, 1)</text>
+  <text x="152" y="259" text-anchor="middle" fill="#cbd5e1" font-family="ui-monospace, monospace" font-size="10">row 0: [10, 20, 30]  •  row 1: [10, 20, 30]</text>
+  <text x="152" y="274" text-anchor="middle" fill="#cbd5e1" font-family="ui-monospace, monospace" font-size="10">row 2: [10, 20, 30]  (read-only view!)</text>
+
+  <!-- Arrow -->
+  <path d="M 284 255 L 368 255" stroke="#fbbf24" stroke-width="2" fill="none" marker-end="url(#arrTnsAmber)"/>
+  <text x="326" y="246" text-anchor="middle" fill="#fde047" font-family="ui-monospace, monospace" font-size="9.5" font-weight="700">r·0 + c·1</text>
+
+  <!-- Physical 1D Bias Storage -->
+  <rect x="376" y="226" width="360" height="58" rx="6" fill="#1e1b4b" stroke="#a78bfa" stroke-width="1.5"/>
+  <text x="556" y="244" text-anchor="middle" fill="#e0e7ff" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700">Physical RAM: ONLY 3 floats stored!</text>
+  <rect x="404" y="252" width="90" height="24" rx="4" fill="#4c1d95" stroke="#a78bfa"/>
+  <text x="449" y="268" text-anchor="middle" fill="#f5f3ff" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700">b[0]=10</text>
+  <rect x="511" y="252" width="90" height="24" rx="4" fill="#4c1d95" stroke="#a78bfa"/>
+  <text x="556" y="268" text-anchor="middle" fill="#f5f3ff" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700">b[1]=20</text>
+  <rect x="618" y="252" width="90" height="24" rx="4" fill="#4c1d95" stroke="#a78bfa"/>
+  <text x="663" y="268" text-anchor="middle" fill="#f5f3ff" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700">b[2]=30</text>
+
+  <!-- Divider 2 -->
+  <line x1="24" y1="298" x2="736" y2="298" stroke="#334155" stroke-width="1"/>
+
+  <!-- PANEL 3: NCHW vs NHWC -->
+  <text x="24" y="319" fill="#34d399" font-family="ui-monospace, monospace" font-size="11.5" font-weight="700">3. 4D Vision Layout: Pixel (y, x) Channel Dot-Product — NCHW vs. NHWC (channels_last)</text>
+
+  <!-- Left: NCHW -->
+  <rect x="24" y="328" width="344" height="58" rx="6" fill="#1e293b" stroke="#f43f5e" stroke-width="1.4"/>
+  <text x="196" y="346" text-anchor="middle" fill="#fda4af" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700">NCHW: channel stride = H·W (strided!)</text>
+  <text x="196" y="362" text-anchor="middle" fill="#e2e8f0" font-family="ui-monospace, monospace" font-size="10">[C0: all pixels] … [C1: all pixels] … [C2: …]</text>
+  <text x="196" y="376" text-anchor="middle" fill="#fb7185" font-family="ui-monospace, monospace" font-size="9.5">1 pixel's channels scattered H·W apart → cache misses</text>
+
+  <!-- Right: NHWC -->
+  <rect x="392" y="328" width="344" height="58" rx="6" fill="#064e3b" stroke="#34d399" stroke-width="1.4"/>
+  <text x="564" y="346" text-anchor="middle" fill="#ecfdf5" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700">NHWC (channels_last): channel stride = 1!</text>
+  <text x="564" y="362" text-anchor="middle" fill="#d1fae5" font-family="ui-monospace, monospace" font-size="10">[P0: C0,C1,C2,…] [P1: C0,C1,C2,…] [P2: …]</text>
+  <text x="564" y="376" text-anchor="middle" fill="#6ee7b7" font-family="ui-monospace, monospace" font-size="9.5">1 contiguous AVX2 / Tensor Core load (C,K % 8 == 0)</text>
+</svg>
